@@ -1,0 +1,105 @@
+<br>
+<br>
+<br>
+<br>
+<br>
+<table>
+    <thead>
+	
+		<tr style="background:#25258e; color:white;" >
+         
+		<tr style='min-width:100px; text-align: left;' class='text-left'>
+	                 <th style='min-width:100px; text-align: left;' class='text-left'>Jv No. </th>
+                   <th style='min-width:100px; text-align: left;' class='text-left'>Jv Date </th>
+                   <th style='min-width:100px; text-align: left;' class='text-left'>Reference </th>
+                   <th style='min-width:100px; text-align: left;' class='text-right'>Dr</th>
+                   <th style='min-width:100px; text-align: left;' class='text-right'>Cr</th>
+                   <th style='min-width:100px; text-align: left;' class='text-right'>Closing Balance</th>
+                   <th style='min-width:100px; text-align: left;' class='text-left'>Balance Type</th>
+                   </tr>
+		  
+		</tr> 
+    </thead> 
+	<tbody>
+			 
+                     $opening_balance=$opening_balance1->nu_open_amount;
+                     $accounttype=$opening_balance1->ch_open_type;
+
+					 <tr>
+                   <td class='font-weight-bold  text-left ' > </td> 
+                   <td class='font-weight-bold  text-left ' > </td> 
+                   <td class='font-weight-bold  text-left ' >Opening Balance</td> 
+                   <td class='font-weight-bold  text-right ' ></td> 
+                   <td class='font-weight-bold  text-right ' ></td> 
+                   <td class='font-weight-bold  text-right ' >0.00</td> 
+                   <td class='font-weight-bold  text-left ' > </td> 
+                   </tr>
+
+                   				
+		 
+		 
+			 
+				 
+					 
+					   $clb = $opening_balance+$jv_details->debit; 
+					
+
+					<tr>
+			  <td class="font-weight-bold text-justify text-left">RJN0000001 </td>
+		   
+			  <td class="font-weight-bold text-justify text-left">2022-07-27 </td>
+			  <td class="font-weight-bold text-justify text-left"> </td>
+
+			   
+			  <td class="font-weight-bold text-justify text-right">500.00 </td> 
+			  <td class="font-weight-bold text-justify text-right">0.00 </td> 
+                   <td class="font-weight-bold text-justify text-right">0.00 </td> 
+				   <td class="font-weight-bold text-justify text-left"> </td>  
+			  
+			</tr>
+
+					
+				
+				$total_credit+=$jv_details->credit;
+				$total_debit+=$jv_details->debit;
+				$opening_balance=abs($clb); 
+		    
+		  
+			 
+									  	 
+						 $clb = $opening_balance-$jv_details->credit;
+						 $accounttype=($clb>0 ? 'Dr':'Cr'); 
+					    
+						<tr>
+			  <td class="font-weight-bold text-justify text-left">RJN0000002 </td>
+		   
+			  <td class="font-weight-bold text-justify text-left">2022-07-27 </td>
+			  <td class="font-weight-bold text-justify text-left"> </td>
+
+			   
+			  <td class="font-weight-bold text-justify text-right">0.00 </td> 
+			  <td class="font-weight-bold text-justify text-right">500.00 </td> 
+                   <td class="font-weight-bold text-justify text-right">0.00 </td> 
+				   <td class="font-weight-bold text-justify text-left"> </td>  
+			  
+			</tr>
+					
+				
+				$total_credit+=$jv_details->credit;
+				$total_debit+=$jv_details->debit;
+				$opening_balance=abs($clb); 
+		    
+		  
+						<tr> 
+                             <th colspan="3" class="font-weight-bold text-justify text-left" >Total</th>
+                             <th class="font-weight-bold text-justify text-right">0.00 </th>
+                             <th class="font-weight-bold text-justify text-right">0.00 </th>
+                             <th class="font-weight-bold text-justify text-right">0.00 </th>
+                             <th  class="font-weight-bold text-justify text-left"> </th>
+                           
+                           </tr>
+		  
+		  
+	 </tbody>   
+</table>
+<br>

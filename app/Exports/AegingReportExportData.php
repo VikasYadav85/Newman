@@ -1,0 +1,110 @@
+<?php
+namespace App\Exports;
+use App\user;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithDrawings;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
+use Illuminate\Contracts\View\View;
+use Maatwebsite\Excel\Concerns\FromView;
+ use PDF;
+use Illuminate\Support\Facades\DB;
+use App\Models\OutstandingModel;
+use App\Models\CustomerModel;
+use Carbon\Carbon;
+
+use Session;
+class AegingReportExportData implements FromView,WithDrawings,ShouldAutoSize,WithCustomStartCell,WithEvents   
+   {
+	
+	protected $customer1;
+	  
+	public function drawings()
+    {
+        $company_details = DB::table('tbl_company')
+        ->select('tbl_company.company_logo')->where('tbl_company.id',Session::get('company_id'))->first();
+            
+        if(isset($company_details->company_logo)) {
+            $drawing = new Drawing();
+            $drawing->setName('Logo');
+            $drawing->setDescription('This is my logo');
+            $drawing->setPath('storage/app/'.$company_details->company_logo);
+            $drawing->setHeight(100);
+            $drawing->setCoordinates('A1');
+           }else{
+            $drawing = new Drawing();
+            $drawing->setName('Logo');
+            $drawing->setDescription('This is my logo');
+            $drawing->setPath(public_path('elitesotlab.png'));
+            $drawing->setHeight(100);
+            $drawing->setCoordinates('A1');
+           }
+
+        return $drawing;
+    }
+	
+	public function startCell(): string
+    {
+        return 'A6';
+
+    }
+	
+ public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class=> function(AfterSheet $event) {
+                $event-> sheet->mergeCells('A1:C5');
+                   
+                $event->sheet->getStyle('A6:D6')->applyFromArray ([
+				
+                    'font' => [
+                        'name'      =>  'Calibri',
+                        'size'      =>  13,
+                        'bold'      =>  true,
+                        
+                    ]
+				 
+				    
+				]); 
+				 
+	 }
+        ];
+    }
+	
+    function __construct($customer1) {
+           $this->customer1  = $customer1 ;
+	  }
+	
+    /**
+    * @return \Illuminate\Support\Collection
+    */
+    public function view(): View
+    {
+		$customer1=$this->customer1;
+		  
+		 $customerIds = array_filter(explode(",", $customer1));
+		 $outstanding = OutstandingModel::with(['customer' => function($query) {
+                $query->select('id', 'customer_name', 'customer_code');
+              }])
+            ->selectRaw('customer_id, SUM(total_invoice_amount) as total_invoice_amount')
+            ->whereIn('customer_id', $customerIds)
+            ->groupBy('customer_id')
+            ->get();
+
+			$today       = Carbon::today();
+            $last60Days  =  Carbon::today()->subDays(59);
+            $days61Ago   =  Carbon::today()->subDays(60);
+            $days120Ago  =  Carbon::today()->subDays(119);
+            $days121Ago  =  Carbon::today()->subDays(120);
+            $days180Ago  =  Carbon::today()->subDays(179);
+            $days181Ago  =  Carbon::today()->subDays(180);
+
+	  return view('export.report.aeging_report_export_data',compact('outstanding','today','last60Days','days61Ago','days120Ago','days121Ago','days180Ago','days181Ago'));
+				 
+    }
+	
+ }

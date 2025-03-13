@@ -1,0 +1,13 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class PricingPlanneHistory extends Model
+{
+    use HasFactory;
+	protected $table='tbl_pricing_plane_history';
+
+}

@@ -1,0 +1,1118 @@
+ 
+@include('theme_layout/header')
+@include('theme_layout/nav')
+<style>
+
+		 .loadering{
+    position: absolute;
+    top:0px;
+    right:0px;
+    width:100%;
+    height:100%;
+    background-color:#978e8e63;
+    background-size:115px;
+    background-repeat:no-repeat;
+    background-position:center;
+    z-index:10000000;
+	}
+		</style>
+<div class="app-main__outer">
+ <div class="app-main__inner">
+  <div class="app-page-title">
+   <div class="page-title-wrapper">
+	<div class="page-title-heading">
+	   
+	 <div>  
+			{{ request()->route('id') ? 'Edit ' : 'Add ' }} 
+			Counter Sales
+	  </div>
+	</div>       <!--page-title-heading-->
+	
+	<div class="page-title-actions"> 
+	 <div class="d-inline-block dropdown">
+	   <a id="back" class="mt-3 btn btn-primary btn-lg text-white"> 
+	   <i class="fa fa-arrow-left fa-w-20 text-white"></i> Back</a>
+	   
+	 </div>        <!--d-inline-block dropdown-->
+	</div>         <!--page-title-actions-->
+   </div>          <!--page-title-wrapper-->
+  </div>           <!--app-page-title-->
+
+  <div class="tab-content">
+   <div class="tab-pane tabs-animation fade show active" id="tab-content-0" role="tabpanel">
+	<div class="main-card mb-3 card">
+	 <div class="card-body">
+	 <h5 class="card-title"></h5>
+	 <div class="loadering" style="display: none;"></div>
+
+	 <form id="material_form" class="" onsubmit="return checkForm(this);" action="{{ route('counter_sales_store') }}" method="post">
+				{{ csrf_field() }}
+	   <div class="form-group row">
+	   <div class="col-md-4">
+		<div class="position-relative form-group">
+		  <label  class="font-weight-bold mb-2" for="outlet" class=""> Warehouse<i class="fa fa-asterisk" style="color:red; font-size: 8px; font-weight:bold;position: absolute; top:3px; margin-left: 3px;"></i>
+		   </label>
+		   
+		   <select class="mb-2 form-control outlet" name="warehouse" id="warehouse" required > 
+		   <option value=""> </option>
+
+			@foreach($warehouse as $warehouse_data)
+              <option value="{{$warehouse_data->id}}">{{$warehouse_data->warehouse_code}} - {{$warehouse_data->warehouse_name}} </option>
+			@endforeach 
+		   </select> 
+		</div>       <!--position-relative form-group-->
+	   </div>       <!--form-group row"-->
+
+	  
+	   <div class="col-md-4">
+		<div class="position-relative form-group">
+		    <label  class="font-weight-bold" for="customer_type" class=""> Invoice Number</label>		  
+		   <input autocomplete="off" type="text" id="" name="" class="form-control" value="{{$last_code}}"  readonly>	
+
+		   <input autocomplete="off" value="" id="customer_segment" type="hidden" name="customer_segment" class="form-control ">
+
+           <input autocomplete="off" value="" id="region" type="hidden" name="region" class="form-control ">
+
+		   <input autocomplete="off" value="" id="payment_term" type="hidden" name="payment_term" class="form-control ">
+
+          <input autocomplete="off" value="" id="credit_limit" type="hidden" name="credit_limit" class="form-control ">
+
+          <input autocomplete="off" value="" id="credit_balance" type="hidden" name="credit_balance" class="form-control ">	  
+
+          <input autocomplete="off" value="" id="credit_extra_per" type="hidden" name="credit_extra_per" class="form-control ">	  
+
+		</div>     <!--position-relative form-group--> 
+	   </div> 
+
+	     <div class="col-md-4">
+		<div class="position-relative form-group">
+		    <label  class="font-weight-bold" for="customer_type" class="">Invoice Date</label>		  
+		   <input autocomplete="off" type="date" id="invoice_date" name="invoice_date" class="form-control" >		  
+		</div>     <!--position-relative form-group--> 
+	   </div> 
+	   
+	   
+	   
+	   <!-- <div class="col-md-4">
+		<div class="position-relative form-group">
+		   <label  class="font-weight-bold mb-2" for="outlet" class=""> Cash Customer<i class="fa fa-asterisk" style="color:red; font-size: 8px; font-weight:bold;position: absolute; top:3px; margin-left: 3px;"></i>
+		   </label>		   
+		   <select class="mb-2 form-control " name="cash_customer" id="cash_customer" required >  			
+		   </select> 
+		</div>      
+	   </div>       form-group row"	 -->
+
+	   <div class="col-md-4">
+		<div class="position-relative form-group">
+		   <label  class="font-weight-bold mb-2" for="outlet" class=""> Cash Customer<i class="fa fa-asterisk" style="color:red; font-size: 8px; font-weight:bold;position: absolute; top:3px; margin-left: 3px;"></i>
+		   </label>		   
+		   <select class="mb-2 form-control " name="cash_customer" id="cash_customer_id" required >  			
+		  <option value=""></option>
+		   @foreach($tbl_customer as $tbl_customers)
+            <option value="{{$tbl_customers->id}}">{{$tbl_customers->customer_code}}-{{$tbl_customers->customer_name}}</option>
+		    @endforeach
+		</select> 
+		</div>       <!--position-relative form-group-->
+	   </div>
+
+
+
+	   <div class="col-md-4"> 
+		<div class="position-relative form-group myform">
+		    
+			<label class="font-weight-bold mb-2"  for="comment" >Remark
+				<i class="fa fa-asterisk" style="color:red; font-size: 8px; font-weight:bold;position: absolute; top:3px; margin-left: 3px; "></i>
+			</label>
+		   
+		   <input  maxlength="200" name="comment" id="comment"  type="text" class="form-control" value=""  autocomplete="off" required> 
+		   <input  maxlength="120" name="is_counter" id="is_counter"  type="hidden" class="form-control" value="1" autocomplete="off" required>
+		   <input value="" id="warehouse_id" type="hidden" name="warehaouse_id" class="form-control" autocomplete="off"> 
+		   <input value="" id="route_id1" type="hidden" name="route_id1" class="form-control" autocomplete="off"> 
+		   <input  type="hidden" id="counter_sales_code" name="counter_sales_code" class="form-control" value="{{$last_code}}" autocomplete="off">
+			<input  maxlength="120" name="session_vat" id="session_vat"  type="hidden" class="form-control" value="{{Session::get('company_vat')}}" autocomplete="off" required>
+			 
+	    </div>       <!--position-relative form-group-->
+	   </div>      
+	     
+      </div>       <!--form-group row-->
+	  
+		<section> 
+	   
+	  
+		
+	<div class="panel panel-footer" >
+       <table class="table table-bordered" id="myTable">
+        <thead>
+		 <tr>
+		 <th style="min-width:300px; text-align: center;">Material</th>
+		   <th style="min-width: 50px; text-align: center;">UOM</th>
+		   <th style="min-width: 50px; text-align: center;">Avaiable Qty</th>
+		   <th style="width:9%; text-align: center;">Qty</th>
+			<th style="width:13%; text-align: center;">Unit Price</th>
+			<th style="min-width: 100px; text-align: left;">Vat</th>
+			<th style="min-width: 100px; text-align: left;">Net Amount</th>
+			<th style="min-width: 120px; text-align: left;">Remark</th>
+			 <th style="min-width: 120px; text-align: center;">Total</th>    
+			<th > </th>
+		 </tr>
+		</thead>
+				
+		<tbody id="dynmic_row">
+		 <tr id="row_0">
+		  	<td style="width: 20%;" id="mitem_0" > 
+			<select type="text" id="get_material_0" name="material_name[]" class="form-control" required="" disabled>
+			<option value=""></option>
+				
+			<option value =""></option>
+				
+			</select> 
+			</td>
+
+			<td id="uitem_0" style="width: 10%;">
+			<select  id="uom_0" name="uom[]" class="form-control get_uom"> 
+			<option value=""></option>
+			</select> 
+			</td>
+
+			<td id="avtem_0">
+		        <label  style="text-align:center;"  class=" font-weight-bold ml-2 " id="avuom_0" for="comment"> 
+		        </label>
+            </td>	
+			
+			<td id="qitem_0"> 
+			<input  value=""  id="qty_0" type="text" name="quantity[]" class="form-control quantity" autocomplete="off" required="" onkeypress="return /^-?[0-9]*$/.test(this.value+event.key)">
+			<input autocomplete="off" id="rowm_0" type="hidden" name="rowm[]" value="1" class="form-control rowm" required>
+		    <input autocomplete="off" id="is_greatter_qty_0" type="hidden" name="is_greatter_qty[]" value="1" class="form-control is_greatter_qty">
+
+			</td>
+			<td id="pitem_0">
+			
+			<input  value="" autocomplete="off"  id="price_0" type="text" name="price[]" class="form-control price" required="" onkeypress="return /^-?[0-9]*$/.test(this.value+event.key)">
+									
+			<input autocomplete="off" value=""  id="packing_size_0" type="hidden" name="packing_size[]" class="form-control packing_size">
+									
+			<input autocomplete="off" value=""  id="begpacking_size_0" type="hidden" name="begpacking_size[]" class="form-control begpacking_size">
+									
+			</td>
+		 				
+			<td id="vitem_0" >
+			<label  class="lvat font-weight-bold ml-4" id="lvat_0" for="comment">     </label>
+			<input value=""  id="vat_0" type="hidden" name="vat[]" class="form-control vat" required="" autocomplete="off"> 
+			<input autocomplete="off" value="1"  id="isvat_0" type="hidden" name="isvat[]" class="form-control isvat" required=""> 
+			</td>
+
+			
+		 			
+			 
+			<td id="titem_0">
+			<label   class="ltotal font-weight-bold ml-4 " id="ltotal_0" for="comment">     </label>
+			<input value=""  id="total_0" type="hidden" name="total[]" class="form-control total" autocomplete="off">
+			<input value=""  id="net_amount_0" type="hidden" name="net_amount[]" class="form-control net_amount" autocomplete="off">
+							
+			<input value="" id="gross_0" type="hidden" name="gross[]" class="form-control gross" autocomplete="off">
+										
+
+			</td>
+			<td id="remark_0">
+			  <input  value="" autocomplete="off"  id="remark_0" type="text" name="remark[]" class="form-control remark">
+			</td>
+			<td> 
+			 </td> 
+
+			<td> 
+			<button type="button" class="btn btn-danger font-weight-bold "  onclick="deleteRow(this,0)"><i class="fa fa-trash" aria-hidden="true" ></i></button>
+			</td> 
+		 </tr>
+		</tbody>
+       </table>
+			
+			<td>
+			<button type="button" class="btn btn-primary font-weight-bold text-white addRow">
+			<i class="fa fa-plus  text-white " aria-hidden="true" ></i> ADD</button>
+			</td>
+	  </div>       <!--panel panel-footer-->
+		</section>
+  
+		<input value="" id="gross_amount_totali" type="hidden" name="gross_amount_totali" class="form-control" autocomplete="off">
+		<input value="" id="net_amount_totali" type="hidden" name="net_amount_totali" class="form-control" autocomplete="off">
+										
+		<input value="" id="price_amount_totali" type="hidden" name="price_amount_totali" class="form-control" autocomplete="off">
+								
+		<input value="" id="vat_amount_totali" type="hidden" name="vat_amount_totali" class="form-control" autocomplete="off">
+									
+	 							
+		<input value="" id="invoice_amount_totali" type="hidden" name="invoice_amount_totali" class="form-control" autocomplete="off"> 
+         
+<!--  End add row -->	
+      
+	<div class="full-width-box">  
+       <table class="table  table-bordered float-right auto-width-table">
+			@php
+			$space=" ";
+			@endphp
+        <tr>
+         <td class="bg-faded text-left"><strong>Gross Amount:{{$space}}({{$login_user->currency_notation}})</strong></td>
+         <td id="" class="font-weight-bold text-right">   
+           	<span  class="font-weight-bold ml-1" id="gross_amount_total">0.00</span>
+         </td> 
+        </tr>
+        
+		<tr>
+         <td class="bg-faded text-left"><strong>VAT Amount:{{$space}}({{$login_user->currency_notation}})</strong></td>
+         <td id="" class="bg-white font-weight-bold text-right">  
+            <span class="font-weight-bold ml-1"  id="vat_amount_total">0.00 </span>
+         </td>
+        </tr> 
+		<tr>
+         <td class="bg-faded text-left"><strong>Net Amount:{{$space}}({{$login_user->currency_notation}})</strong></td>
+         <td id="" class="font-weight-bold text-right">   
+           	<span  class="font-weight-bold ml-1" id="net_amount_total">0.00</span>
+         </td> 
+        </tr>
+		 
+        <tr>
+            <td class="bg-faded text-left"><strong>Invoice Total: {{$space}}({{$login_user->currency_notation}})</strong></td>
+			<td id="" class="bg-white font-weight-bold text-right">   
+            	<span class="font-weight-bold ml-1" id="invoice_amount_total">0.00 </span>
+            </td>
+        </tr>   
+       </table>
+	</div>
+  <center>
+	  
+	   <div class="col-md-5 ml-5"></div>
+		@if(request()->route('id'))
+		
+		@else
+		<button id="submit" name="btnsubmit" class="mt-3 btn btn-primary btn-lg">Save</button>
+		
+		@endif
+		<a href="{{route('company_counter_sales_list')}}" class="btn-secondary mt-3 btn btn-danger ml-2  btn-lg">Cancel</a>  
+		
+	 
+	  </center>
+     </form>
+    </div>       <!--card-body-->
+   </div>       <!--main-card mb-3 card-->
+  </div>        <!--tab-pane tabs-animation fade show active-->
+ </div>       <!--tab-content-->
+</div>       <!--app-main__inner-->
+
+@include('theme_layout/footer')
+
+
+    
+          
+<script> 
+
+function checkForm(form)
+			{
+			 
+					var finalqty=0;
+					jq('.is_greatter_qty').each(function() {
+						var count_greatter_qty=jq(this).val()-0;
+						finalqty+=count_greatter_qty;
+				
+						});
+ 
+						if(parseInt(finalqty)<=0)
+						{
+							form.btnsubmit.disabled = true;
+							return true;
+						}else{
+							Swal.fire({
+								icon: 'error',
+								title: 'Material Is Out Of Stock!',
+								})
+							
+							return false;
+
+						}
+  
+			}
+
+   var jq = $.noConflict();
+	// function checkForm(form)
+	// 		{ 
+	// 	form.btnsubmit.disabled = true;
+	// 	return true;
+	// 		}
+   jq(document).ready(function(){
+ $('#invoice_date').val(new Date().toJSON().slice(0,10));
+	   jq("#back").click(function(){
+		   window.history.back();
+	   })
+	   $('#cash_customer_id').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+	    // $('#cash_customer').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+	    $('#distributor').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+	    $('.get_material').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+	    $('#warehouse').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+		  
+<!--Trading Center-->
+			@if(count($distibutor)<=1)
+			var distibutor= jq('#distributor').val(); 
+			     			
+				get_outlet_warehouse(distibutor);
+				get_cash_customer(distibutor);
+				jq('#dynmic_row').empty();
+
+				$(".addRow").removeAttr('disabled');
+				
+
+				$("#gross_amount_total").html("0.00");
+				$("#vat_amount_total").html("0.00");
+				//$("#discount_amount_total").html("0.00");
+				$("#net_amount_total").html("0.00");
+				$("#invoice_amount_total").html("0.00");
+
+				i = 0;
+				$(".addRow").click(); 
+		   @endif
+
+        //   $("#distributor").change(function(){
+				 
+		// 	    var distibutor_id= jq('#distributor').val();
+				
+		// 		get_outlet_warehouse(distibutor_id);
+			 
+		//    });
+		   
+		   $("#distributor").change(function(){
+				 
+			    var distibutor= jq('#distributor').val();
+				
+				get_outlet_warehouse(distibutor);
+				get_cash_customer(distibutor);
+				jq('#dynmic_row').empty();
+
+				$(".addRow").removeAttr('disabled');
+				
+
+				$("#gross_amount_total").html("0.00");
+				$("#vat_amount_total").html("0.00");
+				//$("#discount_amount_total").html("0.00");
+				 $("#net_amount_total").html("0.00");
+				$("#invoice_amount_total").html("0.00");
+                 i = 0;
+				$(".addRow").click();
+			 
+		   });
+
+		   $("#warehouse").change(function(){
+				 
+				 var warehouse= jq('#warehouse').val();
+				//  get_material(warehouse);
+				//  get_outlet_warehouse(distibutor);
+				//  get_cash_customer(warehouse);
+				 jq('#dynmic_row').empty();
+ 
+				 $(".addRow").removeAttr('disabled');
+			    $("#gross_amount_total").html("0.00");
+				 $("#vat_amount_total").html("0.00");
+				 //$("#discount_amount_total").html("0.00");
+				  $("#net_amount_total").html("0.00");
+				 $("#invoice_amount_total").html("0.00");
+				  i = 0;
+				 $(".addRow").click();
+			  
+			});
+
+		   $("#cash_customer_id").change(function(){
+				 
+				 var cash_customer= jq('#cash_customer_id').val();
+				 get_getcustor_region_category(cash_customer)
+			  
+			});
+
+
+			function get_getcustor_region_category(customer_add) {
+		
+		jq.ajax({
+			 url: "{{ URL('saleman_invoice/get_getcustor_region_category/') }}" +"/" + customer_add,
+			 type:"GET",
+			 
+		 success:function(respons) {
+		 
+		   if(respons){
+			   var res=respons.split("-");
+			   jq('#customer_segment').val(res[0]);
+			   jq('#region').val(res[1]);
+			   jq('#payment_term').val(res[2]);
+			   jq('#credit_limit').val(res[4]);
+			   jq('#credit_balance').val(res[5]);
+			   jq('#credit_extra_per').val(res[6]);
+
+			if(res[2]!='3'){
+				if(res[3]=='1'){
+
+					$(".addRow").prop("disabled", true);
+					$(".get_material").prop("disabled", true);
+					$("#submit").prop("disabled", true);
+
+					Swal.fire({
+								icon: 'error',
+								title: 'This Customer has not Paid his Past Due Amount and his Due Date has Crossed',
+							})
+
+
+					}else{
+
+					$(".addRow").prop("disabled", false);
+					$(".get_material").prop("disabled", false);
+					/* $(".submit").prop("disabled", false); */
+
+					}
+			}else{
+					$(".addRow").prop("disabled", false);
+					$(".get_material").prop("disabled", false);
+
+			}
+			   
+		   }
+		 }
+	  });
+	}
+		   
+   
+	 
+	  function get_outlet_warehouse(distibutor){
+	    jq.ajax({
+         url: "{{ URL('get_counter123_sells_outlet_warehouse_list/') }}" +"/" +distibutor,
+         type:"GET",
+         success:function(respons){
+			 
+            jq('#warehouse').html(respons);
+		  
+			$('#warehouse').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+			$('#warehouse')[0].sumo.reload();
+          
+         }
+        });
+       }
+
+
+	   function get_cash_customer(distibutor){
+	    jq.ajax({
+         url: "{{ URL('get_counter123_sells_cash_customer_list/') }}" +"/" +distibutor,
+         type:"GET",
+         success:function(respons){
+			 
+            jq('#cash_customer').html(respons);
+		  
+			$('#cash_customer').SumoSelect({ selectAll:true,search: true,triggerChangeCombined : true});
+			// $('#cash_customer')[0].sumo.reload();
+          
+         }
+        });
+       }
+	 
+  
+ });
+	
+<!--row calculation-->
+	jq('tbody').delegate('.quantity,.price','keyup',function(){
+		$('.loadering').show();
+		var gst=0;
+		var per=100;
+        var tr=jq(this).parent().parent();
+        var quantity=tr.find('.quantity').val();
+		var begpacking_size1=tr.find('.begpacking_size').val();
+		var dmaterial_id=tr.find('.get_material').val();
+        var material_id=tr.find('.get_material').val();
+		var uom_id=tr.find('.get_uom').val();
+		var value=tr.find('.rowm').val();
+	 
+		if(quantity=='')
+		{
+			reset_value();
+			function reset_value(){
+		
+		      tr.find('.total').val('');
+              tr.find('.gross').val('');
+		      tr.find('.vat').val('');
+		      tr.find('.net_amount').val('');
+			  tr.find('.ltotal').text('');
+              tr.find('.lvat').text('');
+			  tr.find('.lnet_amount').text('');
+			  tr.find('.lprice').text('');
+		      tr.find('.price').val('');
+			  tr.find('.packing_size').text(begpacking_size1);
+		 
+		     }
+	    }
+		
+		else{
+			
+        var price=tr.find('.price').val();
+		
+				 const options = { 
+			  minimumFractionDigits: 2,
+			  maximumFractionDigits: 2 
+			};
+		   const formatted = Number(price).toLocaleString('en', options);
+ 	  
+					  
+		      tr.find('.lprice').text(formatted);
+			  
+			  
+		 var isvat=tr.find('.isvat').val();
+		if(isvat==1)
+		{
+			gst= jq('#session_vat').val();
+		}
+		var actual_alt_packing_size=(quantity*begpacking_size1);
+		     
+	<!--calculate vat for setting in input-->
+		var vat=(price*gst/per)*quantity;
+		//var vat1=Math.trunc(vat);
+		var total=(quantity*price);
+		var gross=(quantity*price);
+		<!--for input hidden-->
+        tr.find('.total').val(total);
+        tr.find('.gross').val(total);
+		tr.find('.vat').val(vat);
+		tr.find('.packing_size').val(actual_alt_packing_size); 
+		
+		   var gross_value1 = gross.toLocaleString(
+			  undefined, 
+			  { minimumFractionDigits: 2 }
+			  );
+			  var vat_value1 = vat.toLocaleString(
+			  undefined, 
+			  { minimumFractionDigits: 2 }
+			  );
+			  var total_value1 = total.toLocaleString(
+			  undefined, 
+			  { minimumFractionDigits: 2 }
+			  );
+		
+		<!--for lebel -->
+        tr.find('.ltotal').text(total_value1);
+        tr.find('.lvat').text(vat_value1);
+         
+		
+		<!--getting stored vat-->
+		var get_vat=tr.find('.vat').val();
+		var net_amount=(total-get_vat);
+	 
+		  tr.find('.net_amount').val(net_amount);
+		<!--for lebel -->
+		          var net_amount_value1 = net_amount.toLocaleString(
+                      undefined, 
+                      { minimumFractionDigits: 2 }
+                      );
+		 tr.find('.lnet_amount').text(net_amount_value1); 
+		 
+ 
+		}
+	    calculate(); 
+		
+		// total stock check 
+		  
+		const indexOfAll = (arr, val) => arr.reduce((acc, el, i) => (el === val ? [...acc, i] : acc), []);
+				var baseqty = 0;
+				var i=0;
+				var item_array = [];
+				var qty_array = [];
+				var packing_size_array = [];
+
+				$('.get_material').each(function() {									
+								item_array[i] =$(this).val();						
+								i++;
+							});
+					     
+						    var i=0;
+							$('.quantity').each(function() {
+								qty_array[i] = $(this).val();
+								i++;
+							});
+
+							var i=0;
+							$('.packing_size').each(function() {
+								packing_size_array[i] = $(this).val();
+								i++;
+							});
+						 
+				            var index=indexOfAll(item_array , dmaterial_id);	
+				            const iterator = index.values();				
+							var i=0;
+							for (const letter of iterator) {
+									baseqty=baseqty+parseInt(qty_array[letter]);
+								}
+		
+								var warehouse1_id =  jq('#warehouse').val();	
+								 
+								// check_availbl_qty(warehouse1_id,uom_id,material_id,return_type_id,value,baseqty);
+								check_availbl_qty(warehouse1_id,uom_id,material_id,value,baseqty);
+				//   stock check end
+
+    });
+	
+<!-- reset value-->
+<!--total calculation-->
+
+   function calculate(){
+	 var ftotal=0;
+	  var fnet_total=0;
+	 var fvat=0;
+	 var fgross=0;
+	 
+	 var fprice=0;
+<!-- total calculation-->
+
+	setTimeout(function(){
+				
+		  jq('.total').each(function() {
+		  var total=jq(this).val()-0;
+		  ftotal+=total;
+	 
+			 });
+		   var total_value = ftotal.toLocaleString(
+
+			 undefined, 
+			 { minimumFractionDigits: 2 }
+			);
+		   document.getElementById("invoice_amount_total").innerHTML  = total_value;
+		   document.getElementById("invoice_amount_totali").value = ftotal;
+		   
+	   }, 200);
+			   
+<!-- net total-->
+    setTimeout(function(){
+				
+		   jq('.net_amount').each(function() {
+		   var net_total=jq(this).val()-0;
+		  fnet_total+=net_total;
+	 
+			 });
+		   var net_total_value = fnet_total.toLocaleString(
+
+			 undefined, 
+			 { minimumFractionDigits: 2 }
+			  );
+		  document.getElementById("net_amount_total").innerHTML  = net_total_value;
+		  document.getElementById("net_amount_totali").value = fnet_total;
+   
+		}, 200);
+				  
+<!-- vat total-->
+		setTimeout(function(){
+                        
+		   jq('.vat').each(function() {
+		   var vat_total=jq(this).val()-0;
+		   fvat+=vat_total;
+	 
+			 });
+		var vat_value = fvat.toLocaleString(
+
+			 undefined, 
+			 { minimumFractionDigits: 2 }
+			  );
+		   document.getElementById("vat_amount_total").innerHTML  = vat_value;
+		   document.getElementById("vat_amount_totali").value = fvat;
+   
+		}, 200);
+				
+<!-- gross total-->
+   setTimeout(function(){
+				
+		   jq('.gross').each(function() {
+		   var gross_total=jq(this).val()-0;
+		   fgross+=gross_total;
+	 
+			 });
+	  var gross_value = fgross.toLocaleString(
+
+			 undefined, 
+			 { minimumFractionDigits: 2 }
+			  );
+		   document.getElementById("gross_amount_total").innerHTML  = gross_value;
+		   document.getElementById("gross_amount_totali").value = fgross;
+		   $('.loadering').hide();
+   
+		}, 200);    
+
+		setTimeout(function(){	
+						  
+						  $('.loadering').hide();	
+						  var cust_limit    = jq('#credit_limit').val();
+						  var cust_balance  = jq('#credit_balance').val();
+						  var payment_term  = jq('#payment_term').val();
+		  
+						  var tolerance_pr  = jq('#credit_extra_per').val();
+		  
+						  var fin_total     = jq('#invoice_amount_totali').val();
+		                  var tolerance_value= (parseFloat(cust_limit)*parseFloat(tolerance_pr))/100;
+						  var final_balance = parseFloat(cust_balance)+parseFloat(fin_total);
+						  var due_amount=parseFloat(cust_limit)-parseFloat(cust_balance);
+		                  
+						  if(payment_term!='3'){
+		  
+						  if(parseFloat(final_balance) > (parseFloat(cust_limit)+parseFloat(tolerance_value))){
+							  
+								  $(".addRow").prop("disabled", true);
+								  $(".get_material").prop("disabled", true);
+								  $("#submit").prop("disabled", true);
+		  
+								  Swal.fire({
+											  icon: 'error',
+											  title: 'Customer Cannot Place an Order for More than  his due amount  He has only '+due_amount+' amount limit left',
+										  })
+		  
+		  
+								  }else{
+		  
+								  $(".addRow").prop("disabled", false);
+								  $(".get_material").prop("disabled", false);
+								  $("#submit").prop("disabled", false);
+		  
+
+						  }
+						  }else{
+							$("#submit").prop("disabled", false);
+						  }
+						  
+					  }, 1000);
+    } 
+<!--end calculation	-->	
+<!--add row	-->	
+	var i=0;
+
+	var brand_id = jq('#brand_id').val();
+	$(".addRow").prop("disabled", true);
+
+    jq('.addRow').on('click',function(){
+		i++;
+        addRow(i);
+    });
+	
+<!--getting material of first row-->		
+	$('#get_material_0').change(function(){
+	 var material_id1 =  jq('#get_material_0').val();
+	  
+	   var row=0;
+	   
+	   reset_value1(row);
+			 calculate(); 
+	   get_material_details(material_id1,row);
+	   is_vat(material_id1,row);
+	   
+	   setTimeout(function(){
+			   var uom_id =  jq('#uom_0').val();     
+			   get_material_price(uom_id,material_id1,row);
+			   get_material_alt_packing_size(uom_id,material_id1,row);
+			   var warehouse1_id =  jq('#warehouse').val();	
+
+		get_available_stock_material_salesman(warehouse1_id,material_id1,value)
+	   
+			}, 1000);
+     });
+<!--getting material of first row-->
+		 
+	 jq('#uom_0').change(function(){
+		 var row=0;
+		   var uom_id =  jq('#uom_0').val();
+		  
+		   var material_id =  jq('#get_material_0').val();
+			 reset_value1(row);
+			 calculate(); 
+		   get_material_price(uom_id,material_id,row);
+		   get_material_alt_packing_size(uom_id,material_id,row);
+		$('.loadering').hide();
+		   
+		 });
+	
+    function addRow(value)
+    {
+		
+        var tr='<tr id="row_'+value+'">'+
+        '<td style="width: 15%;" id="mitem_"><select type="text" id="get_material_'+value+'"  name="material_name[]" class="form-control get_material" required=""></td>'+
+		
+        '<td id="uitem_'+value+'" style="width: 10%;"><select type="text" id="uom_'+value+'" name="uom[]" class="form-control get_uom"><option value=""></option></select> </td>'+
+		'<td id="avtem_'+value+'"><label  style="text-align:center;"  class=" font-weight-bold ml-2 " id="avuom_'+value+'" for="comment"></label></td>'+'<td id="qitem_'+value+'"><input autocomplete="off" type="text" value="" id="qty_'+value+'" name="quantity[]" class="form-control quantity" required="" onkeypress="return /^-?[0-9]*$/.test(this.value+event.key)"><input autocomplete="off" id="rowm_'+value+'" type="hidden" name="rowm[]" value="'+value+'" class="form-control rowm" required=""> <input autocomplete="off" id="is_greatter_qty_'+value+'" type="hidden" name="is_greatter_qty[]" value="0" class="form-control is_greatter_qty"></td>'+
+		
+		
+        '<td id="pitem_'+value+'"><input  type="text" value="" id="price_'+value+'" name="price[]" class="form-control price" required="" onkeypress="return /^-?[0-9]*$/.test(this.value+event.key)"> <input autocomplete="off" readonly type="hidden" value="" id="packing_size_'+value+'" name="packing_size[]" class="form-control packing_size"> <input autocomplete="off" readonly type="hidden" value="" id="begpacking_size_'+value+'" name="begpacking_size[]" class="form-control begpacking_size"> </td>'+
+		
+      //  ' <td id="ditem_'+value+'"><label   class="ldiscount font-weight-bold ml-4 " id="ldiscount_'+value+'" for="comment">     </label><input readonly type="hidden" value="" id="discount_'+value+'" name="discount[]" class="form-control discount"></td>'+
+		
+		
+		'<td id="vitem_'+value+'"><label   class="lvat font-weight-bold ml-4" id="lvat_'+value+'" for="comment">     </label><input readonly type="hidden" value="" id="vat_'+value+'" name="vat[]" class="form-control vat" required=""> <input autocomplete="off" readonly type="hidden" value="0" id="isvat_'+value+'" name="isvat[]" class="form-control isvat" required=""></td>'+
+
+		
+		
+         '<td id="naitem_'+value+'"><label   class="lnet_amount font-weight-bold ml-4 " id="lnet_amount_'+value+'" for="comment">  </label><input readonly type="hidden" value="" id="net_amount_'+value+'" name="net_amount[]" class="form-control net_amount"></td>'+
+
+		 '<td id="remark_'+value+'"><input  value="" autocomplete="off"  id="remark_'+value+'" type="text" name="remark[]" class="form-control remark"/></td>'+
+		
+        ' <td id="titem_'+value+'"><label   class="ltotal font-weight-bold ml-4 " id="ltotal_'+value+'" for="comment">     </label><input readonly type="hidden" value="" id="total_'+value+'" name="total[]" class="form-control total"><input value="" id="gross_'+value+'" type="hidden" name="gross[]" class="form-control gross"></td>'+
+		
+        ' <td><button type="button" class="btn btn-danger font-weight-bold "  onclick="deleteRow(this,'+value+')"><i class="fa fa-trash" aria-hidden="true" ></i></button></td>'+
+        '</tr>';
+        jq('#dynmic_row').append(tr); 
+		
+		<!--getting material name-->
+		var warehouse1_id =  jq('#warehouse').val();
+		    get_material(warehouse1_id,value); 
+			
+		<!--getting material uom-->	
+		     $('#get_material_'+value+'').change(function(){
+		       var material_id =  jq('#get_material_'+value+'').val();
+			   reset_value1(value);
+			   calculate();
+			   
+			   get_material_details(material_id,value);
+			   is_vat(material_id,value);
+			   
+			    setTimeout(function(){
+                   var uom_id =  jq('#uom_'+value+'').val();  
+                 				   
+				   get_material_price(uom_id,material_id,value);
+				   get_material_alt_packing_size(uom_id,material_id,value);
+			      var warehouse1_id =  jq('#warehouse').val();	
+
+		           get_available_stock_material_salesman(warehouse1_id,material_id,value)
+           
+                }, 1000);
+             });
+			 
+			 <!--getting material price-->	
+			 jq('#uom_'+value+'').change(function(){
+		       var uom_id =  jq('#uom_'+value+'').val();
+			   var material_id =  jq('#get_material_'+value+'').val();
+			     reset_value1(value);
+				 calculate(); 
+			   
+			   get_material_price(uom_id,material_id,value);
+			   get_material_alt_packing_size(uom_id,material_id,value);
+			   
+             });
+		
+    };	
+<!--end add row	-->
+  <!--get_material_uom-->
+	function get_material_details(material_id1,row){
+		
+		 jq.ajax({
+		      url: "{{ URL('counter12_sales_material_detailsUom2/') }}"+"/" +material_id1+'/'+row,
+              type:"GET",
+              
+          success:function(respons)
+          {
+            if(respons)
+			{
+				jq('#uom_'+row+'').html(respons);
+			}
+         
+          } 
+       });
+     }
+	 
+	  function is_vat(material_id1,row){
+				 
+		 jq.ajax({
+		      url: "{{ URL('get_material_outlet_vat_counter/') }}"+"/" +material_id1,
+              type:"GET",
+              
+          success:function(respons)
+          {
+				 document.getElementById('isvat_'+row+'').value =respons;
+          }
+       });
+     }
+	    <!--get_material_price-->
+	 function get_material_price(uom_id1,material_id1,row){
+			
+		 jq.ajax({
+		      url: "{{ URL('get_material_price_outlets_counter/') }}"+"/" +uom_id1+'/'+material_id1,       
+              type:"GET",
+              
+          success:function(respons)
+          {
+            if(respons)
+			{
+				
+				 document.getElementById('price_'+row+'').value =respons;
+                  
+				    
+			}
+         
+          }
+       });
+     }
+	 
+	 function get_material_alt_packing_size(uom_id1,material_id1,row){
+			 
+		 jq.ajax({
+		      url: "{{ URL('get_counter123_material_alt_packing_size/') }}"+"/" +uom_id1+'/'+material_id1,       
+              type:"GET",
+              
+          success:function(respons)
+          {
+            if(respons)
+			{
+				
+				 document.getElementById('packing_size_'+row+'').value =respons;
+				 document.getElementById('begpacking_size_'+row+'').value =respons;
+				 var	result=respons.split("-");
+				document.getElementById('begpacking_size_'+row+'').value =result[0];
+				
+			}
+         
+          }
+       });
+     }
+	
+	<!--get_material_name-->
+	function get_material(warehouse,value){
+				 
+		 jq.ajax({
+		      url: "{{ URL('get_material_counter123/') }}"+"/"+warehouse,
+              type:"GET",
+              
+          success:function(respons)
+          {
+            if(respons)
+			{
+				jq('#get_material_'+value+'').html(respons);
+				$('#get_material_'+value+'').SumoSelect({ selectAll:true,search: true,   triggerChangeCombined : true});
+	            $('#get_material_'+value+'')[0].sumo.reload();   
+			}
+          }
+       });
+     }
+	 
+	 function check_availbl_qty(warehouse1_id,uom_id1,material_id1,row,quantity){
+			
+			jq.ajax({
+			url: "{{ URL('availbl_qty_counter123/') }}"+"/" +warehouse1_id+'/'+uom_id1+'/'+material_id1,       
+			type:"GET",
+			
+		success:function(respons){
+			if(respons)  
+			{
+				if(parseInt(quantity)>parseInt(respons)){
+					jq('#is_greatter_qty_'+row+'').val(1);
+					 
+					document.getElementById('row_'+row+'').style.border = "solid red";
+				}
+				else
+				{
+					 
+					document.getElementById('row_'+row+'').style.border = "1px solid #e9ecef";
+					 
+					jq('#is_greatter_qty_'+row+'').val(0);
+				}	
+			}
+			}
+		});
+	}
+
+	 <!-- reseting Value-->
+    	 function reset_value1(row){
+		        document.getElementById('price_'+row+'').value ='';
+		        document.getElementById('vat_'+row+'').value ='';
+		        document.getElementById('total_'+row+'').value ='';
+		         document.getElementById('net_amount_'+row+'').value ='';
+		        document.getElementById('qty_'+row+'').value ='';
+		       // document.getElementById('discount_'+row+'').value ='';
+		        document.getElementById('gross_'+row+'').value ='';
+		        <!--for lebel-->
+				
+		      //  document.getElementById('ldiscount_'+row+'').innerHTML=''
+		        document.getElementById('ltotal_'+row+'').innerHTML='';
+			 	document.getElementById('lnet_amount_'+row+'').innerHTML='';
+		        document.getElementById('lvat_'+row+'').innerHTML='';
+		     }
+	 
+<!-- Deleting row-->
+  function deleteRow(r,row) {
+	$('.loadering').show();
+        if(row==1 || row==0){
+            			Swal.fire({
+				  icon: 'error',
+				  title: 'You Can Not Remove First Row!',
+				})
+				$('.loadering').hide();
+
+        }
+		else{
+
+
+            calculate();
+			
+			setTimeout(function(){	 			 
+					  $('.loadering').hide();
+				 }, 700);
+
+				 var quantity=$('#qty_'+row+'').val();
+					var uom_id=0;
+
+					var discount_flag=0;
+					var dtotal=0;
+					/* This section for discount */
+				   var dmaterial_id=$('#get_material_'+row+'').val();
+					var value=$('#rowm_'+row+'').val();
+			
+					var i = r.parentNode.parentNode.rowIndex;
+					document.getElementById("myTable").deleteRow(i);
+
+					calculate();
+				 	/* STOCK CHECK START */
+				 
+					 const indexOfAll = (arr, val) => arr.reduce((acc, el, i) => (el === val ? [...acc, i] : acc), []);
+						var baseqty = 0;
+						var i=0;
+						var item_array = [];
+						var qty_array = [];
+						var packing_size_array = [];
+
+						$('.mat_sumo').each(function() {									
+										item_array[i] =$(this).val();						
+										i++;
+									});
+								
+									var i=0;
+									$('.quantity').each(function() {
+										qty_array[i] = $(this).val();
+										i++;
+									});
+
+									var i=0;
+									$('.packing_size').each(function() {
+										packing_size_array[i] = $(this).val();
+										i++;
+									});
+				
+					var index=indexOfAll(item_array , dmaterial_id);	
+					  
+					const iterator = index.values();				
+								var i=0;
+								for (const letter of iterator) {
+										baseqty=baseqty+parseInt(qty_array[letter]);
+									}
+				
+				 var warehouse1_id =  jq('#warehouse').val();	
+				               	
+				 check_availbl_qty(warehouse1_id,uom_id,dmaterial_id,row,baseqty);
+                       
+						/* STOCK CHECK END */
+         	}
+		calculate();
+
+}
+ 
+	function get_available_stock_material_salesman(warehouse1_id,material_id,value){
+			jq.ajax({
+			url: "{{ URL('get_available_stock_material_salesman_counter12/') }}"+"/"+warehouse1_id+"/"+material_id,
+			type:"GET",
+			success:function(respons){
+				 
+				jq('#avuom_'+value+'').html(respons);
+	 		   
+			}
+			});
+		}
+
+</script>	
+ 
